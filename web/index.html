@@ -3,54 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#14110f">
-<title>Mickey touchpad</title>
+<meta name="theme-color" content="#06100a">
+<title>Mickey</title>
 <style>
-:root{--bg:#14110f;--panel:#201b17;--line:#3a322b;--text:#f7efe6;--muted:#a99d90;--red:#ff5a4d;--sun:#ffc83d;color-scheme:dark}
+:root{--bg:#06100a;--panel:#0d1b12;--line:#1f3a2a;--text:#eef5ea;--muted:#9bb5a3;--moss:#3fae63;--gold:#f0c24b;--blood:#d1493b;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;gap:.6rem;padding:max(.7rem,env(safe-area-inset-top)) .7rem max(.7rem,env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-header{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:1.25rem;letter-spacing:.02em}
-header small{display:flex;align-items:center;gap:.4rem;font-weight:500;font-size:.85rem;color:var(--muted)}
-.dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--red)}.on .dot{background:#4ade80;box-shadow:0 0 10px #4ade80}
-#pad{position:relative;flex:1;min-height:200px;border-radius:22px;touch-action:none;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a231d,var(--panel));border:2px solid var(--line)}
-#pad::after{content:"Move: one finger  ·  Tap: click  ·  Two fingers: scroll / right-click  ·  Tap, then hold and drag: drag";position:absolute;inset:auto 1rem .9rem;text-align:center;color:var(--muted);font-size:.78rem;pointer-events:none}
-.ripple{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--sun);pointer-events:none;animation:rip .5s ease-out forwards}
+body{display:flex;flex-direction:column;gap:.55rem;padding:max(.6rem,env(safe-area-inset-top)) .7rem max(.6rem,env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:-1;opacity:.5;background:linear-gradient(rgba(6,16,10,.35),var(--bg) 92%),url(bg.jpg),url(https://128015023-max.github.io/aether/bg.jpg);background-size:cover;background-position:62% 0}
+header{display:flex;align-items:flex-end;justify-content:space-between;min-height:78px;padding:.7rem .9rem;border-radius:18px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(6,16,10,.96) 30%,rgba(6,16,10,.25)),url(zoro-hero.jpg),url(https://128015023-max.github.io/aether/zoro-hero.jpg),var(--panel);background-size:cover;background-position:68% 28%}
+.brand{font-weight:800;font-size:1.5rem;letter-spacing:.02em;color:var(--gold)}
+#state{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--muted)}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--blood)}.on .dot{background:var(--moss);box-shadow:0 0 10px var(--moss)}
+.tabs{display:flex;gap:.3rem;padding:.25rem;border-radius:14px;background:rgba(13,27,18,.85);border:1px solid var(--line)}
+.tabs button{flex:1;padding:.55rem .2rem;font:inherit;font-weight:700;font-size:.9rem;color:var(--muted);background:none;border:0;border-radius:10px}
+.tabs button.on{background:var(--moss);color:#06100a}
+.tab{display:none;flex:1;min-height:0;flex-direction:column;gap:.55rem}.tab.on{display:flex}
+button{font:inherit;color:var(--text);touch-action:manipulation}
+#pad{position:relative;flex:1;min-height:160px;border-radius:20px;touch-action:none;overflow:hidden;background:rgba(13,27,18,.7);border:1px solid rgba(63,174,99,.45);box-shadow:inset 0 0 40px rgba(63,174,99,.08)}
+#pad::after{content:"Drag to move  ·  Tap to click  ·  Two fingers to scroll  ·  Two-finger tap = right click";position:absolute;inset:auto 1rem .8rem;text-align:center;color:var(--muted);font-size:.75rem;pointer-events:none}
+.ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid var(--gold);pointer-events:none;animation:rip .5s ease-out forwards}
 @keyframes rip{from{transform:scale(.3);opacity:.9}to{transform:scale(1.5);opacity:0}}
-.row{display:flex;gap:.6rem}
-.row>*{flex:1}
-button{font:inherit;font-weight:700;color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:.9rem .4rem;touch-action:manipulation}
-button:active,button.hold{background:var(--sun);color:#14110f;border-color:var(--sun)}
-.big{padding:1.25rem .4rem;font-size:1.05rem}
-.big.r{background:#3a1f1c;border-color:#6b2f29}
-details{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:.2rem .8rem}
-summary{padding:.6rem 0;font-weight:700;cursor:pointer}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.4rem 0 .7rem}
-.keys button{padding:.6rem .2rem;font-size:.85rem;border-radius:12px}
-form{display:flex;gap:.5rem;margin:.3rem 0 .6rem}
-input[type=text]{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:.6rem .8rem;user-select:text;-webkit-user-select:text}
-label{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--muted);padding-bottom:.6rem}
-input[type=range]{flex:1;accent-color:var(--sun)}
+.row{display:flex;gap:.55rem}.row>*{flex:1}
+.btn,.big{font-weight:700;background:rgba(13,27,18,.9);border:1px solid var(--line);border-radius:14px;padding:.8rem .3rem}
+.big{padding:1.15rem .3rem;font-size:1rem}
+.btn:active,.hold{background:var(--gold)!important;color:#06100a!important;border-color:var(--gold)!important}
+/* gamepad */
+#game-tab{--cell:min(42vw,27vh);align-items:center;justify-content:space-between}
+.shoulders{display:flex;justify-content:space-between;width:100%}.grp{display:flex;gap:.45rem}
+.shoulders .gp{min-width:4.3rem;padding:.65rem .4rem;border-radius:12px 12px 6px 6px;font-weight:800}
+.deck{display:grid;grid-template-columns:var(--cell) var(--cell);gap:.2rem .8rem;justify-content:center}
+.cell{width:var(--cell);height:var(--cell);display:grid;place-items:center}
+.dpad,.face{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:92%;height:92%}
+.dpad .gp,.face .gp{background:rgba(13,27,18,.9);border:1px solid var(--line);font-size:1.15rem}
+.dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+.dpad .gp{border-radius:10px}
+.face .t{grid-area:1/2;color:#5ad6a0}.face .s{grid-area:2/1;color:#f08cc4}.face .c{grid-area:2/3;color:#ff6b5e}.face .x{grid-area:3/2;color:#6fb4ff}
+.face .gp{border-radius:50%;font-size:1.6rem;font-weight:700}
+.stick{position:relative;width:78%;aspect-ratio:1;border-radius:50%;touch-action:none;background:radial-gradient(circle,#0d1b12,#08130c);border:2px solid var(--line)}
+.stick i{position:absolute;inset:25%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4bd07a,var(--moss) 60%,#1f6b3a);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.mid{display:flex;gap:.5rem;width:100%;justify-content:center}.mid .btn{padding:.55rem .9rem;font-size:.85rem}
+.legend{width:100%;font-size:.78rem;color:var(--muted);text-align:center}.legend summary{cursor:pointer}.legend p{margin:.3rem 0 0;line-height:1.5}
+.gp{touch-action:none}
+/* keys */
+#keys-tab{overflow:auto}
+form{display:flex;gap:.5rem}
+input[type=text]{flex:1;min-width:0;font:inherit;color:var(--text);background:rgba(13,27,18,.9);border:1px solid var(--line);border-radius:12px;padding:.65rem .8rem;user-select:text;-webkit-user-select:text}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}.keys .btn{padding:.6rem .1rem;font-size:.8rem;border-radius:12px}
+label{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--muted)}
+input[type=range]{flex:1;accent-color:var(--gold)}
+@media (orientation:landscape){#game-tab{--cell:min(30vw,34vh)}header{min-height:54px;padding:.4rem .9rem}}
 </style>
 </head>
 <body>
-<header><span>Mickey</span><small id="state"><i class="dot"></i><span id="stateTxt">Connecting…</span></small></header>
-<div id="pad" aria-label="Touchpad"></div>
-<div class="row">
-  <button class="big" data-hold="left">Left click</button>
-  <button class="big r" data-hold="right">Right click</button>
-</div>
-<details>
-  <summary>Keyboard, media and settings</summary>
-  <form id="typeForm"><input type="text" id="txt" placeholder="Type here, then Send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button>Send</button></form>
+<div class="bg" aria-hidden="true"></div>
+<header><span class="brand">Mickey</span><span id="state"><i class="dot"></i><span id="stateTxt">Connecting…</span></span></header>
+<nav class="tabs"><button data-tab="pad" class="on">Touchpad</button><button data-tab="game">Gamepad</button><button data-tab="keys">Keys</button></nav>
+
+<section id="pad-tab" class="tab on">
+  <div id="pad" aria-label="Touchpad"></div>
+  <div class="row"><button class="big" data-hold="left">Left click</button><button class="big" data-hold="right">Right click</button></div>
+</section>
+
+<section id="game-tab" class="tab">
+  <div class="shoulders">
+    <div class="grp"><button class="btn gp" data-b="l2">L2</button><button class="btn gp" data-b="l1">L1</button></div>
+    <div class="grp"><button class="btn gp" data-b="r1">R1</button><button class="btn gp" data-b="r2">R2</button></div>
+  </div>
+  <div class="deck">
+    <div class="cell"><div class="dpad"><button class="gp u" data-b="up">▲</button><button class="gp l" data-b="left">◀</button><button class="gp r" data-b="right">▶</button><button class="gp d" data-b="down">▼</button></div></div>
+    <div class="cell"><div class="face"><button class="gp t" data-b="triangle">△</button><button class="gp s" data-b="square">□</button><button class="gp c" data-b="circle">○</button><button class="gp x" data-b="cross">✕</button></div></div>
+    <div class="cell"><div class="stick" id="ls"><i></i></div></div>
+    <div class="cell"><div class="stick" id="rs"><i></i></div></div>
+  </div>
+  <div class="mid"><button class="btn gp" data-b="select">Select</button><button class="btn" id="mode">Mode: PC games</button><button class="btn gp" data-b="start">Start</button></div>
+  <details class="legend"><summary>What each button does</summary><p id="legend"></p></details>
+</section>
+
+<section id="keys-tab" class="tab">
+  <form id="typeForm"><input type="text" id="txt" placeholder="Type here, then Send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button class="btn" style="padding:.6rem 1rem">Send</button></form>
   <div class="keys">
-    <button data-key="enter">Enter</button><button data-key="backspace">Backspace</button><button data-key="esc">Esc</button><button data-key="tab">Tab</button>
-    <button data-key="left">Left</button><button data-key="up">Up</button><button data-key="down">Down</button><button data-key="right">Right</button>
-    <button data-key="prev">Prev</button><button data-key="playpause">Play/Pause</button><button data-key="next">Next</button><button data-key="mute">Mute</button>
-    <button data-key="voldown">Vol -</button><button data-key="volup">Vol +</button><button data-key="pageup">Page up</button><button data-key="pagedown">Page down</button>
+    <button class="btn" data-key="enter">Enter</button><button class="btn" data-key="backspace">Backspace</button><button class="btn" data-key="esc">Esc</button><button class="btn" data-key="tab">Tab</button>
+    <button class="btn" data-key="left">Left</button><button class="btn" data-key="up">Up</button><button class="btn" data-key="down">Down</button><button class="btn" data-key="right">Right</button>
+    <button class="btn" data-key="prev">Prev</button><button class="btn" data-key="playpause">Play/Pause</button><button class="btn" data-key="next">Next</button><button class="btn" data-key="mute">Mute</button>
+    <button class="btn" data-key="voldown">Vol -</button><button class="btn" data-key="volup">Vol +</button><button class="btn" data-key="pageup">Page up</button><button class="btn" data-key="pagedown">Page down</button>
   </div>
   <label>Speed <input type="range" id="sens" min="0.6" max="4" step="0.1"><b id="sensOut"></b></label>
-</details>
+</section>
+
 <script>
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.search).get("t") || "";
@@ -58,27 +98,35 @@ const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
 // ----- connection (reconnects by itself) -----
-let ws;
+let ws, preset = store.get("mk_preset", "wasd");
 function connect() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?t=" + encodeURIComponent(token));
-  ws.onopen = () => { document.body.classList.add("on"); $("stateTxt").textContent = "Connected"; };
+  ws.onopen = () => { document.body.classList.add("on"); $("stateTxt").textContent = "Connected"; send({ t: "preset", p: preset }); };
   ws.onclose = () => { document.body.classList.remove("on"); $("stateTxt").textContent = token ? "Reconnecting…" : "Scan the QR code on your computer"; if (token) setTimeout(connect, 1000); };
 }
 const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) send({ t: "release" }); });
+
+// ----- tabs -----
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  send({ t: "release" });
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === b.dataset.tab + "-tab"));
+});
 
 // ----- smooth movement: gather finger movement and send it once per frame -----
-const q = { dx: 0, dy: 0, sy: 0 };
+const q = { dx: 0, dy: 0, sy: 0 }, look = { x: 0, y: 0 };
+let sens = parseFloat(store.get("mk_sens", "1.8"));
 (function flush() {
+  if (look.x || look.y) { q.dx += Math.sign(look.x) * look.x * look.x * 22 * sens / 1.8; q.dy += Math.sign(look.y) * look.y * look.y * 22 * sens / 1.8; }  // right stick = look around
   if (q.dx || q.dy) { send({ t: "move", dx: +q.dx.toFixed(2), dy: +q.dy.toFixed(2) }); q.dx = q.dy = 0; }
   if (q.sy) { send({ t: "scroll", dy: +q.sy.toFixed(2) }); q.sy = 0; }
   requestAnimationFrame(flush);
 })();
 
 // ----- touchpad gestures -----
-let sens = parseFloat(store.get("mk_sens", "1.8"));
 $("sens").value = sens; $("sensOut").textContent = sens.toFixed(1);
 $("sens").oninput = e => { sens = +e.target.value; $("sensOut").textContent = sens.toFixed(1); store.set("mk_sens", sens); };
-
 const pad = $("pad"), fingers = new Map();
 const g = { start: 0, dist: 0, most: 0, drag: false, lastTap: -1e9 };
 function ripple(x, y) {
@@ -120,13 +168,49 @@ function endTouch(e) {
 pad.addEventListener("touchend", endTouch, { passive: false });
 pad.addEventListener("touchcancel", endTouch, { passive: false });
 
-// ----- buttons: hold to drag or select text, release to let go -----
+// ----- mouse buttons: hold to drag or select text -----
 document.querySelectorAll("[data-hold]").forEach(b => {
   const name = b.dataset.hold;
   b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("hold"); send({ t: "down", b: name }); buzz(10); });
   const up = () => { if (b.classList.contains("hold")) { b.classList.remove("hold"); send({ t: "up", b: name }); } };
   b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
 });
+
+// ----- gamepad -----
+document.querySelectorAll(".gp").forEach(b => {
+  const name = b.dataset.b;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("hold"); send({ t: "pad", b: name, d: 1 }); buzz(8); });
+  const up = () => { if (b.classList.contains("hold")) { b.classList.remove("hold"); send({ t: "pad", b: name, d: 0 }); } };
+  b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+});
+function makeStick(el, onChange) {
+  const knob = el.firstElementChild; let id = null, cx = 0, cy = 0, r = 1;
+  function update(e) {
+    let x = (e.clientX - cx) / r, y = (e.clientY - cy) / r; const m = Math.hypot(x, y);
+    if (m > 1) { x /= m; y /= m; }
+    knob.style.transform = `translate(${x * r}px,${y * r}px)`; onChange(x, y);
+  }
+  el.addEventListener("pointerdown", e => { e.preventDefault(); el.setPointerCapture(e.pointerId); id = e.pointerId; const b = el.getBoundingClientRect(); cx = b.left + b.width / 2; cy = b.top + b.height / 2; r = b.width * 0.3; update(e); });
+  el.addEventListener("pointermove", e => { if (e.pointerId === id) update(e); });
+  const end = e => { if (e.pointerId !== id) return; id = null; knob.style.transform = ""; onChange(0, 0); };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+}
+const dirs = { ls_up: false, ls_down: false, ls_left: false, ls_right: false };
+makeStick($("ls"), (x, y) => {   // left stick = four direction buttons
+  const now = { ls_up: y < -0.4, ls_down: y > 0.4, ls_left: x < -0.4, ls_right: x > 0.4 };
+  for (const k in now) if (now[k] !== dirs[k]) { dirs[k] = now[k]; send({ t: "pad", b: k, d: now[k] ? 1 : 0 }); }
+});
+makeStick($("rs"), (x, y) => { look.x = x; look.y = y; });   // right stick = move the mouse
+
+const LEGEND = {
+  wasd: "Left stick: W A S D. D-pad: arrow keys. ✕ Space, ○ E, □ Q, △ R. L1 Shift, R1 Ctrl. L2 right mouse, R2 left mouse. Right stick: look around (mouse). Start: Esc, Select: Tab.",
+  arrows: "Left stick and D-pad: arrow keys. ✕ Z, ○ X, □ A, △ S. L1 Q, R1 W, L2 E, R2 R. Start: Enter, Select: right Shift."
+};
+function showMode() { $("mode").textContent = "Mode: " + (preset === "wasd" ? "PC games" : "Emulators"); $("legend").textContent = LEGEND[preset]; }
+$("mode").onclick = () => { preset = preset === "wasd" ? "arrows" : "wasd"; store.set("mk_preset", preset); send({ t: "preset", p: preset }); showMode(); };
+showMode();
+
+// ----- keys -----
 document.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { send({ t: "key", k: b.dataset.key }); buzz(8); });
 $("typeForm").onsubmit = e => { e.preventDefault(); const v = $("txt").value; if (v) send({ t: "text", s: v }); $("txt").value = ""; };
 
