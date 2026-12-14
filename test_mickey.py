@@ -25,7 +25,9 @@ class FakeKeyboard:
 
 def make():
     m, k = FakeMouse(), FakeKeyboard()
-    Key = NS(enter="<enter>", media_volume_up="<vol+>")  # no 'esc': simulates a key this OS lacks
+    Key = NS(enter="<enter>", media_volume_up="<vol+>", space="<space>", shift="<shift>", ctrl="<ctrl>",
+             tab="<tab>", up="<up>", down="<down>", left="<left>", right="<right>", shift_r="<shift_r>")
+    # no 'esc': simulates a key this OS lacks
     Button = NS(left="<L>", right="<R>", middle="<M>")
     return Controller(m, k, Key, Button), m, k
 
@@ -75,6 +77,42 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual((m.log, k.log), ([], []))
 
 
+class GamepadTests(unittest.TestCase):
+    def test_button_presses_and_releases_its_key(self):
+        c, m, k = make()
+        c.handle({"t": "pad", "b": "ls_up", "d": 1}); c.handle({"t": "pad", "b": "cross", "d": 1})
+        c.handle({"t": "pad", "b": "ls_up", "d": 0}); c.handle({"t": "pad", "b": "cross", "d": 0})
+        self.assertEqual(k.log, [("press", "w"), ("press", "<space>"), ("release", "w"), ("release", "<space>")])
+
+    def test_holding_does_not_repeat_and_triggers_are_mouse_buttons(self):
+        c, m, k = make()
+        for _ in range(3):
+            c.handle({"t": "pad", "b": "r2", "d": 1})
+        c.handle({"t": "pad", "b": "r2", "d": 0})
+        self.assertEqual(m.log, [("press", "<L>"), ("release", "<L>")])
+        self.assertEqual(k.log, [])
+
+    def test_emulator_preset_and_switching_releases_held_buttons(self):
+        c, m, k = make()
+        c.handle({"t": "pad", "b": "ls_left", "d": 1})                 # holds A in the default preset
+        self.assertTrue(c.handle({"t": "preset", "p": "arrows"}))
+        self.assertEqual(k.log[-1], ("release", "a"))                  # switching lets go first
+        c.handle({"t": "pad", "b": "cross", "d": 1}); c.handle({"t": "pad", "b": "cross", "d": 0})
+        self.assertEqual(k.log[-2:], [("press", "z"), ("release", "z")])
+        self.assertFalse(c.handle({"t": "preset", "p": "nonsense"}))
+        self.assertFalse(c.handle({"t": "preset", "p": ["wasd"]}))      # wrong type must not crash
+
+    def test_release_all_and_bad_input(self):
+        c, m, k = make()
+        c.handle({"t": "pad", "b": "up", "d": 1}); c.handle({"t": "pad", "b": "l2", "d": 1})
+        c.handle({"t": "release"})
+        self.assertEqual(k.log, [("press", "<up>"), ("release", "<up>")])
+        self.assertEqual(m.log, [("press", "<R>"), ("release", "<R>")])
+        for bad in ({"t": "pad", "b": "turbo", "d": 1}, {"t": "pad", "b": ["up"], "d": 1}, {"t": "pad", "d": 1}):
+            self.assertFalse(c.handle(bad))
+        self.assertFalse(c.handle({"t": "pad", "b": "start", "d": 1}))  # this fake OS has no Esc key
+
+
 class ServerTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.ctl, self.mouse, _ = make()
@@ -93,6 +131,19 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
         r = await self.client.get("/")
         self.assertEqual(r.status, 200)
         self.assertIn("Mickey", await r.text())
+
+    async def test_static_files_are_limited_to_the_web_folder(self):
+        for path in ("/../controller.py", "/..%2Fcontroller.py", "/%2e%2e/mickey.py"):
+            r = await self.client.get(path)
+            self.assertIn(r.status, (403, 404), path)
+
+    async def test_phone_dropping_releases_held_keys(self):
+        ws = await self.client.ws_connect("/ws?t=secret123")
+        await ws.receive_json()
+        await ws.send_json({"t": "pad", "b": "r2", "d": 1})
+        await ws.close()
+        await self.client.close()   # waits for the handler to finish
+        self.assertEqual(self.mouse.log, [("press", "<L>"), ("release", "<L>")])
 
     async def test_good_token_controls_the_mouse(self):
         ws = await self.client.ws_connect("/ws?t=secret123")

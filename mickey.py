@@ -41,16 +41,19 @@ def make_app(controller, token):
         ws = web.WebSocketResponse(heartbeat=20, max_msg_size=64 * 1024)
         await ws.prepare(request)
         await ws.send_json({"t": "ready"})
-        async for m in ws:
-            if m.type == WSMsgType.TEXT:
-                try:
-                    controller.handle(json.loads(m.data))
-                except ValueError:
-                    pass
+        try:
+            async for m in ws:
+                if m.type == WSMsgType.TEXT:
+                    try:
+                        controller.handle(json.loads(m.data))
+                    except ValueError:
+                        pass
+        finally:
+            controller.release_all()  # never leave a key or button stuck down if the phone drops
         return ws
 
     app = web.Application()
-    app.add_routes([web.get("/", index), web.get("/ws", ws_handler)])
+    app.add_routes([web.get("/", index), web.get("/ws", ws_handler), web.static("/", WEB)])
     return app
 
 

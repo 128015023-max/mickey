@@ -1,6 +1,6 @@
 # Mickey
 
-Use your phone as a wireless touchpad, keyboard and media remote for your computer. It runs on your own Wi-Fi and nothing goes through the internet.
+Use your phone as a wireless touchpad, game controller, keyboard and media remote for your computer. It runs on your own Wi-Fi and nothing goes through the internet. The phone interface has a Zoro-inspired green and gold theme.
 
 ## Why there is a program on the computer
 A web page is not allowed to move the real mouse, so Mickey has two small parts:
@@ -23,6 +23,25 @@ A web page is not allowed to move the real mouse, so Mickey has two small parts:
 - Keyboard panel: send text, Enter, Backspace, Esc, Tab, arrows, volume, play and pause, next and previous, page up and down
 - The speed slider is remembered on your phone
 
+## Gamepad
+Open the Gamepad tab (it works best with the phone turned sideways). It is a PlayStation-style layout: two thumbsticks, D-pad, four face buttons, L1, L2, R1, R2, Select and Start. Games see normal keyboard and mouse input, so no driver is needed. Two modes (tap the Mode button):
+
+PC games mode
+- Left stick: W A S D. D-pad: arrow keys
+- Cross: Space. Circle: E. Square: Q. Triangle: R
+- L1: Shift. R1: Ctrl. L2: right mouse button. R2: left mouse button
+- Right stick: moves the mouse (look around). Start: Esc. Select: Tab
+
+Emulators mode
+- Left stick and D-pad: arrow keys
+- Cross: Z. Circle: X. Square: A. Triangle: S. L1: Q. R1: W. L2: E. R2: R
+- Start: Enter. Select: right Shift
+
+Buttons are released automatically if you switch tab, lock the phone or lose the connection, so keys never get stuck. Games that only accept a real controller (not keyboard) will not work, because that needs a virtual controller driver.
+
+## Theme and pictures
+The phone page uses a banner and a background picture. By default it loads zoro-hero.jpg and bg.jpg from the Aether site. To use your own copies (also works offline), put files with those names into the web folder. The pictures are fan art and are not owned by this project.
+
 ## Security
 Every time Mickey starts it makes a new random secret and puts it in the link and the QR code. The connection is refused without it, so other people on the same Wi-Fi cannot control your computer. Stop Mickey with Ctrl+C when you are done. Only use it on networks you trust.
 
@@ -39,12 +58,12 @@ Every time Mickey starts it makes a new random secret and puts it in the link an
 - aiohttp serves the page and the WebSocket.
 
 ## Tests
-python -m unittest runs 9 tests for the controller (limits, fractions, whitelisted keys, scroll direction) and the server (bad token refused, good token controls the mouse). They use fake mouse and keyboard objects, so they need no screen.
+python -m unittest runs 15 tests for the controller (limits, fractions, whitelisted keys, scroll direction, gamepad buttons and modes, nothing left stuck) and the server (bad token refused, good token controls the mouse, files limited to the web folder). They use fake mouse and keyboard objects, so they need no screen.
 
 ## Files
 - mickey.py: server and command line
 - controller.py: turns messages into mouse and keyboard actions
-- web/index.html: the phone touchpad
+- web/index.html: the phone interface (touchpad, gamepad, keys)
 - index.html: the project page
 - test_mickey.py: tests
 - requirements.txt: aiohttp, pynput, qrcode

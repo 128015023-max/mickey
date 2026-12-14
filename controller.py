@@ -11,6 +11,25 @@ KEYS = {  # name sent by the phone -> attribute of pynput's Key
 }
 MAX_MOVE, MAX_SCROLL, MAX_TEXT = 3000, 200, 2000
 
+# Gamepad: PlayStation-style button -> what Mickey presses on the computer.
+# ("c", "w") = the letter key W, ("k", "space") = pynput's Key.space, ("m", "left") = left mouse button.
+# The right stick moves the mouse (the phone sends that as normal mouse movement).
+WASD = {  # for PC games: left stick = WASD, triggers = mouse buttons
+    "ls_up": ("c", "w"), "ls_down": ("c", "s"), "ls_left": ("c", "a"), "ls_right": ("c", "d"),
+    "up": ("k", "up"), "down": ("k", "down"), "left": ("k", "left"), "right": ("k", "right"),
+    "cross": ("k", "space"), "circle": ("c", "e"), "square": ("c", "q"), "triangle": ("c", "r"),
+    "l1": ("k", "shift"), "r1": ("k", "ctrl"), "l2": ("m", "right"), "r2": ("m", "left"),
+    "start": ("k", "esc"), "select": ("k", "tab"),
+}
+ARROWS = {  # for emulators: sticks and d-pad = arrow keys, buttons = Z X A S Q W E R
+    "ls_up": ("k", "up"), "ls_down": ("k", "down"), "ls_left": ("k", "left"), "ls_right": ("k", "right"),
+    "up": ("k", "up"), "down": ("k", "down"), "left": ("k", "left"), "right": ("k", "right"),
+    "cross": ("c", "z"), "circle": ("c", "x"), "square": ("c", "a"), "triangle": ("c", "s"),
+    "l1": ("c", "q"), "r1": ("c", "w"), "l2": ("c", "e"), "r2": ("c", "r"),
+    "start": ("k", "enter"), "select": ("k", "shift_r"),
+}
+PAD_MAPS = {"wasd": WASD, "arrows": ARROWS}
+
 
 def num(v, limit=MAX_MOVE):
     """Safe number from untrusted input: anything odd becomes 0, big values are clamped."""
@@ -27,6 +46,28 @@ class Controller:
             mouse, keyboard, Key, Button = MouseController(), KeyboardController(), PKey, PButton
         self.mouse, self.kb, self.Key, self.Button = mouse, keyboard, Key, Button
         self._rx = self._ry = self._sy = 0.0  # fractions left over, so slow finger movement is not lost
+        self.preset = "wasd"
+        self._held = {}  # gamepad buttons that are currently held down -> what was pressed
+
+    def _action(self, spec):
+        kind, name = spec
+        if kind == "c":
+            return "key", name
+        if kind == "k":
+            return "key", getattr(self.Key, name)
+        return "mouse", getattr(self.Button, name)
+
+    def _release(self, button):
+        kind, obj = self._held.pop(button, (None, None))
+        if kind == "key":
+            self.kb.release(obj)
+        elif kind == "mouse":
+            self.mouse.release(obj)
+
+    def release_all(self):
+        """Let go of everything that is held (called when the phone disconnects or leaves)."""
+        for button in list(self._held):
+            self._release(button)
 
     def handle(self, msg):
         """Apply one message from the phone. Returns True if it was understood."""
@@ -68,6 +109,25 @@ class Controller:
                     return False
                 key = getattr(self.Key, attr)
                 self.kb.press(key); self.kb.release(key)
+            elif t == "pad":
+                button = msg.get("b")
+                if not isinstance(button, str) or button not in WASD:
+                    return False
+                if msg.get("d") in (1, True):
+                    if button not in self._held:
+                        kind, obj = self._action(PAD_MAPS[self.preset][button])
+                        (self.kb if kind == "key" else self.mouse).press(obj)
+                        self._held[button] = (kind, obj)
+                else:
+                    self._release(button)
+            elif t == "preset":
+                p = msg.get("p")
+                if not isinstance(p, str) or p not in PAD_MAPS:
+                    return False
+                self.release_all()
+                self.preset = p
+            elif t == "release":
+                self.release_all()
             else:
                 return False
         except AttributeError:  # e.g. a media key this operating system does not have
